@@ -60,7 +60,9 @@
     <Analyzer Include="C:\Program Files\Unity 2022.3.61f1\Editor\Data\Tools\Unity.SourceGenerators\Unity.Properties.SourceGenerator.dll" />
   </ItemGroup>
   <ItemGroup>
+    <Compile Include="Assets\_Game\Scripts\Manager\FinishButtonBinder.cs" />
     <Compile Include="Assets\_Game\Scripts\NPCData.cs" />
+    <Compile Include="Assets\_Game\Scripts\GameManager.cs" />
     <Compile Include="Assets\_Game\Scripts\SceneLoader.cs" />
     <Compile Include="Assets\_Game\Scripts\NPCUI.cs" />
     <Compile Include="Assets\_Game\Scripts\CSVLoader.cs" />
