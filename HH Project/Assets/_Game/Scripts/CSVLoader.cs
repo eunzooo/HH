@@ -1,4 +1,4 @@
-using UnityEngine;
+ï»¿using UnityEngine;
 using System.Collections.Generic;
 
 public class CSVLoader : MonoBehaviour
@@ -16,30 +16,35 @@ public class CSVLoader : MonoBehaviour
 
         if (csvFile == null)
         {
-            Debug.LogError("CSV ÆÄÀÏ ¸ø Ã£À½");
+            Debug.LogError("CSV íŒŒì¼ ëª» ì°¾ìŒ");
             return;
         }
 
         string[] lines = csvFile.text.Split(new[] { "\r\n", "\n" }, System.StringSplitOptions.None);
 
-        //Debug.Log("ÃÑ ÁÙ ¼ö: " + lines.Length);
+        //Debug.Log("ì´ ì¤„ ìˆ˜: " + lines.Length);
+
+        // ì¶”ê°€ ì»¬ëŸ¼ì€ í—¤ë” ì´ë¦„ìœ¼ë¡œ ì°¾ëŠ”ë‹¤ (ì—†ìœ¼ë©´ -1)
+        int verdictCol = FindColumn(lines[0], "true_verdict");
+        int ageCol = FindColumn(lines[0], "age");
+        int dialogCol = FindColumn(lines[0], "dialog_tree_id");
 
         for (int i = 1; i < lines.Length; i++)
         {
             if (string.IsNullOrWhiteSpace(lines[i])) continue;
 
-            //Debug.Log("¿øº» ÁÙ: " + lines[i]);
+            //Debug.Log("ì›ë³¸ ì¤„: " + lines[i]);
 
             string[] data = lines[i].Split(','); 
 
-            //Debug.Log("ºĞ¸® °³¼ö: " + data.Length);
+            //Debug.Log("ë¶„ë¦¬ ê°œìˆ˜: " + data.Length);
 
             for (int j = 0; j < data.Length; j++)
                 data[j] = data[j].Trim();
 
             if (data.Length < 8)
             {
-                Debug.LogWarning("µ¥ÀÌÅÍ ºÎÁ·: " + lines[i]);
+                Debug.LogWarning("ë°ì´í„° ë¶€ì¡±: " + lines[i]);
                 continue;
             }
 
@@ -55,17 +60,43 @@ public class CSVLoader : MonoBehaviour
                 portrait = Resources.Load<Sprite>("Images/" + data[7])
             };
 
+            if (verdictCol >= 0 && verdictCol < data.Length)
+                ParseVerdict(npc, data[verdictCol]);
+
+            if (ageCol >= 0 && ageCol < data.Length && int.TryParse(data[ageCol], out int age))
+                npc.age = age;
+
+            if (dialogCol >= 0 && dialogCol < data.Length)
+                npc.dialog_tree_id = data[dialogCol];
+
             npcDict[npc.id] = npc;
         }
 
-        //Debug.Log("NPC ·Îµå ¿Ï·á: " + npcDict.Count);
+        //Debug.Log("NPC ë¡œë“œ ì™„ë£Œ: " + npcDict.Count);
     }
+    int FindColumn(string headerLine, string columnName)
+    {
+        string[] headers = headerLine.Trim('\uFEFF').Split(',');
+        for (int i = 0; i < headers.Length; i++)
+            if (headers[i].Trim() == columnName) return i;
+        return -1;
+    }
+
+    // HEAVEN / HELL ë§Œ ì •ë‹µìœ¼ë¡œ ì¸ì •. ë¹ˆ ì¹¸Â·ê·¸ ì™¸ ê°’ì€ ì •ë‹µ ë¯¸ì§€ì •.
+    void ParseVerdict(NPCData npc, string value)
+    {
+        string v = value.Trim().ToUpperInvariant();
+        if (v == "HEAVEN") { npc.hasTrueVerdict = true; npc.trueVerdict = Verdict.Heaven; }
+        else if (v == "HELL") { npc.hasTrueVerdict = true; npc.trueVerdict = Verdict.Hell; }
+        else if (v.Length > 0) Debug.LogWarning("true_verdict ê°’ ì¸ì‹ ë¶ˆê°€ (" + npc.name + "): " + value);
+    }
+
     public NPCData GetNPC(int id)
     {
         if (npcDict.TryGetValue(id, out NPCData npc))
             return npc;
 
-        Debug.LogWarning("NPC ¾øÀ½: " + id);
+        Debug.LogWarning("NPC ì—†ìŒ: " + id);
         return null;
     }
 }

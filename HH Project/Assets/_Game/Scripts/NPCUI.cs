@@ -1,4 +1,4 @@
-using System.Collections.Generic;
+﻿using System.Collections.Generic;
 using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
@@ -15,6 +15,8 @@ public class NPCUI : MonoBehaviour
     public TMP_Text historyText;
     public TMP_Text noteText;
     public Image portraitImage;
+    public Image documentPortrait;          // 서류 패널 안의 초상화
+    public DialogueUI dialogue;             // 망자가 바뀌면 대화 새로 시작
 
     private int currentIndex = 0;
     private List<int> npcIdList = new List<int>();
@@ -26,6 +28,9 @@ public class NPCUI : MonoBehaviour
     public float moveDuration = 0.5f;
 
     private Vector2 originalPos;
+
+    private NPCData currentNpc;
+    private bool isMoving; // 이동 중 버튼 중복 입력 방지 (업보 중복 반영 방지)
 
 
     void Start()
@@ -42,14 +47,37 @@ public class NPCUI : MonoBehaviour
 
         if (npc == null) return;
 
-        nameText.text = npc.name;
-        ageText.text = npc.age + "��";
-        jobText.text = npc.job;
-        deathText.text = npc.cause_of_death;
-        criminalText.text = string.Join(", ", npc.criminal_history);
-        historyText.text = string.Join(", ", npc.preceding_history);
-        noteText.text = npc.note;
+        currentNpc = npc;
+
+        // 서류 패널: "항목명 + 값" 형태. 여러 개인 기록(| 로 구분)은 한 줄에 하나씩
+        nameText.text = Field("이름", npc.name);
+        ageText.text = Field("나이", npc.age > 0 ? npc.age + "세" : "-");
+        jobText.text = Field("직업", npc.job);
+        deathText.text = Field("사인", npc.cause_of_death);
+        criminalText.text = ListField("범죄 이력", npc.criminal_history);
+        historyText.text = ListField("선행 이력", npc.preceding_history);
+        noteText.text = Field("비고", npc.note);
         portraitImage.sprite = npc.portrait;
+        if (documentPortrait != null) documentPortrait.sprite = npc.portrait;
+
+        if (dialogue != null) dialogue.StartDialogue(npc);
+    }
+
+    static string Field(string label, string value)
+    {
+        return Label(label) + (string.IsNullOrEmpty(value) ? "-" : value);
+    }
+
+    static string ListField(string label, string[] values)
+    {
+        if (values == null || values.Length == 0) return Field(label, "");
+        return Label(label) + "- " + string.Join("\n- ", values);
+    }
+
+    // 항목명: 작게 + 색 구분 (임시 스타일)
+    static string Label(string label)
+    {
+        return "<size=80%><color=#6B5323>" + label + "</color></size>\n";
     }
     public void ShowRandomNPC()
     {
@@ -60,22 +88,34 @@ public class NPCUI : MonoBehaviour
     }
     public void OnHeavenButton()
     {
-        StartCoroutine(MoveAndNext(Vector2.up));
+        Judge(Verdict.Heaven, Vector2.up);
     }
 
     public void OnHellButton()
     {
-        StartCoroutine(MoveAndNext(Vector2.down));
+        Judge(Verdict.Hell, Vector2.down);
+    }
+
+    void Judge(Verdict verdict, Vector2 direction)
+    {
+        if (isMoving) return;
+        if (dialogue != null && !dialogue.CanJudge) return; // 인사 단계 등 판정 불가 상태
+
+        if (GameManager.Instance != null)
+            GameManager.Instance.ApplyVerdict(currentNpc, verdict);
+
+        StartCoroutine(MoveAndNext(direction));
     }
 
     System.Collections.IEnumerator MoveAndNext(Vector2 direction)
     {
+        isMoving = true;
         Vector2 startPos = portraitTransform.anchoredPosition;
         Vector2 targetPos = startPos + direction * moveDistance;
 
         float time = 0f;
 
-        // �̵� �ִϸ��̼�
+        // 이동 애니메이션
         while (time < moveDuration)
         {
             time += Time.deltaTime;
@@ -87,7 +127,8 @@ public class NPCUI : MonoBehaviour
 
         ShowRandomNPC();
 
-        // ��ġ �ʱ�ȭ
+        // 위치 초기화
         portraitTransform.anchoredPosition = originalPos;
+        isMoving = false;
     }
-}
+}
