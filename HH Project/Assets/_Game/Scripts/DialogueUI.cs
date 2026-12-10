@@ -128,7 +128,7 @@ public class DialogueUI : MonoBehaviour
         for (int i = 0; i <= total; i++)
         {
             npcBubbleText.maxVisibleCharacters = i;
-            yield return new WaitForSeconds(typingInterval);
+            yield return new WaitForSeconds(GameSettings.ApplyTextSpeed(typingInterval)); // 설정의 대사 속도 반영
         }
         FinishTyping();
     }

@@ -58,4 +58,19 @@ public static class KarmaNames
             default: return type.ToString();
         }
     }
+
+    // "신" 같은 한글 이름 또는 "God" 같은 enum 이름 → KarmaType
+    public static bool TryParse(string text, out KarmaType type)
+    {
+        foreach (KarmaType t in Enum.GetValues(typeof(KarmaType)))
+        {
+            if (Get(t) == text || string.Equals(t.ToString(), text, StringComparison.OrdinalIgnoreCase))
+            {
+                type = t;
+                return true;
+            }
+        }
+        type = default(KarmaType);
+        return false;
+    }
 }

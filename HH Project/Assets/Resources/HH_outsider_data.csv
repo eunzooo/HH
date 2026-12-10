@@ -1,0 +1,3 @@
+﻿ext_id,name,request_type,target_condition,request_summary,request_lines,accept_line,reject_line,reward_karma,penalty_karma,reject_karma,appear_day_min,appear_day_max,appear_weight,sprite
+ext_001,저승사자,특정 대상 지옥,,다음에 오는 파란머리를 지옥으로 보내기,"(임시) 어이, 신입. 잠깐 시간 되나?|다음에 오는 파란머리를 지옥으로 보내줘. 개인적인 원한이 있거든.","(임시) 좋아, 말이 통하는군. 잊지 마라.","(임시) 흥, 융통성 없는 녀석이군.",0,0,0,3,3,1,
+ext_002,신,천국 편향 유도,,애매하면 천국으로 보내기,"(임시) 오늘 하루도 수고 많았네.|요즘 천국 인원이 많이 비는데, 애매하면 천국으로 보내도록 해.","(임시) 역시 믿을 만한 직원이야.","(임시) ...그래, 자네 판단에 맡기지.",신:5,0,0,2,2,1,

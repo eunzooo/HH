@@ -97,7 +97,7 @@ public static class DialogueDatabase
     }
 
     // 큰따옴표로 감싼 칸(쉼표·줄바꿈 포함 가능)을 지원하는 CSV 파서. 엑셀에서 저장한 CSV도 읽을 수 있다.
-    static List<List<string>> ParseCsv(string text)
+    public static List<List<string>> ParseCsv(string text)
     {
         var rows = new List<List<string>>();
         var row = new List<string>();
