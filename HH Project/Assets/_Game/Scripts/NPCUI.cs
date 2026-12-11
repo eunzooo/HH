@@ -39,8 +39,23 @@ public class NPCUI : MonoBehaviour
 
         originalPos = portraitTransform.anchoredPosition;
 
+        // Day 1 전화기 튜토리얼이 있으면 첫 망자의 대화는 튜토리얼이 끝난 뒤 시작
+        bool waitTutorial = tutorial != null && tutorial.WillRun;
+        holdDialogue = waitTutorial;
         ShowNPC(npcIdList[currentIndex]);
+        if (waitTutorial)
+        {
+            tutorial.Finished += () =>
+            {
+                holdDialogue = false;
+                if (dialogue != null && currentNpc != null) dialogue.StartDialogue(currentNpc);
+            };
+        }
     }
+
+    public PhoneTutorial tutorial;          // Day 1 전화기 튜토리얼
+    private bool holdDialogue;
+
     public void ShowNPC(int id)
     {
         NPCData npc = csvLoader.GetNPC(id);
@@ -60,7 +75,7 @@ public class NPCUI : MonoBehaviour
         portraitImage.sprite = npc.portrait;
         if (documentPortrait != null) documentPortrait.sprite = npc.portrait;
 
-        if (dialogue != null) dialogue.StartDialogue(npc);
+        if (dialogue != null && !holdDialogue) dialogue.StartDialogue(npc);
     }
 
     static string Field(string label, string value)

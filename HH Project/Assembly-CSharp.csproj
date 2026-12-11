@@ -62,6 +62,7 @@
   <ItemGroup>
     <Compile Include="Assets\_Game\Scripts\Manager\FinishButtonBinder.cs" />
     <Compile Include="Assets\_Game\Scripts\NPCData.cs" />
+    <Compile Include="Assets\_Game\Scripts\PhoneTutorial.cs" />
     <Compile Include="Assets\_Game\Scripts\DocumentPopup.cs" />
     <Compile Include="Assets\_Game\Scripts\GameManager.cs" />
     <Compile Include="Assets\_Game\Scripts\Core\JudgmentRules.cs" />
@@ -71,8 +72,10 @@
     <Compile Include="Assets\_Game\Scripts\SceneLoader.cs" />
     <Compile Include="Assets\_Game\Scripts\Manager\SettingsPopup.cs" />
     <Compile Include="Assets\_Game\Scripts\Core\Verdict.cs" />
+    <Compile Include="Assets\_Game\Scripts\EndingUI.cs" />
     <Compile Include="Assets\_Game\Scripts\Manager\SaveSystem.cs" />
     <Compile Include="Assets\_Game\Scripts\Manager\BGMPlayer.cs" />
+    <Compile Include="Assets\_Game\Scripts\RequestNotes.cs" />
     <Compile Include="Assets\_Game\Scripts\RestRoomUI.cs" />
     <Compile Include="Assets\_Dev\Phase1Tester.cs" />
     <Compile Include="Assets\_Game\Scripts\GameFlowButtons.cs" />
@@ -953,6 +956,10 @@
       <HintPath>C:\Program Files\Unity\Hub\Editor\2022.3.62f2\Editor\Data\NetStandard\compat\2.1.0\shims\netfx\System.Xml.Serialization.dll</HintPath>
       <Private>False</Private>
     </Reference>
+    <Reference Include="Unity.Recorder.Editor">
+      <HintPath>Library\ScriptAssemblies\Unity.Recorder.Editor.dll</HintPath>
+      <Private>False</Private>
+    </Reference>
     <Reference Include="MCPForUnity.Runtime">
       <HintPath>Library\ScriptAssemblies\MCPForUnity.Runtime.dll</HintPath>
       <Private>False</Private>
@@ -987,6 +994,10 @@
     </Reference>
     <Reference Include="Unity.VisualStudio.Editor">
       <HintPath>Library\ScriptAssemblies\Unity.VisualStudio.Editor.dll</HintPath>
+      <Private>False</Private>
+    </Reference>
+    <Reference Include="Unity.Recorder.Base">
+      <HintPath>Library\ScriptAssemblies\Unity.Recorder.Base.dll</HintPath>
       <Private>False</Private>
     </Reference>
     <Reference Include="UnityEditor.UI">
@@ -1107,6 +1118,10 @@
     </Reference>
     <Reference Include="Unity.2D.Aseprite.Editor">
       <HintPath>Library\ScriptAssemblies\Unity.2D.Aseprite.Editor.dll</HintPath>
+      <Private>False</Private>
+    </Reference>
+    <Reference Include="Unity.Recorder">
+      <HintPath>Library\ScriptAssemblies\Unity.Recorder.dll</HintPath>
       <Private>False</Private>
     </Reference>
     <Reference Include="MCPForUnity.Editor">
