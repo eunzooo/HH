@@ -14,6 +14,8 @@ public class RequestNotes : MonoBehaviour
     public RectTransform noteArea;          // 포스트잇이 붙는 영역 (GridLayoutGroup)
     public GameObject noteTemplate;         // 비활성 견본 (자식에 TMP_Text)
     public float maxTilt = 5f;              // 포스트잇이 살짝 기울어진 각도 (붙인 느낌)
+    [Tooltip("포스트잇 열 수 (2026-12-13 은주 요청: 1열). 영역 왼쪽 끝은 그대로 두고 폭만 줄인다")]
+    public int columns = 1;
 
     [Header("설명창")]
     public RectTransform tooltip;           // 평소 꺼둠
@@ -26,6 +28,20 @@ public class RequestNotes : MonoBehaviour
     {
         if (noteTemplate != null) noteTemplate.SetActive(false);
         if (tooltip != null) tooltip.gameObject.SetActive(false);
+        ApplyColumns();
+    }
+
+    void ApplyColumns()
+    {
+        if (noteArea == null || columns <= 0) return;
+        GridLayoutGroup grid = noteArea.GetComponent<GridLayoutGroup>();
+        if (grid == null) return;
+        grid.constraint = GridLayoutGroup.Constraint.FixedColumnCount;
+        grid.constraintCount = columns;
+        float width = grid.padding.left + grid.padding.right + grid.cellSize.x * columns + grid.spacing.x * (columns - 1);
+        float left = noteArea.anchoredPosition.x - noteArea.sizeDelta.x * noteArea.pivot.x;   // 왼쪽 끝 유지
+        noteArea.sizeDelta = new Vector2(width, noteArea.sizeDelta.y);
+        noteArea.anchoredPosition = new Vector2(left + width * noteArea.pivot.x, noteArea.anchoredPosition.y);
     }
 
     void Start()
@@ -35,21 +51,23 @@ public class RequestNotes : MonoBehaviour
 
     public void Refresh()
     {
-        foreach (GameObject go in notes) Destroy(go);
+        foreach (GameObject go in notes) { go.SetActive(false); Destroy(go); }
         notes.Clear();
+        if (tooltip != null) tooltip.gameObject.SetActive(false);
         if (GameManager.Instance == null || noteTemplate == null) return;
 
         List<AcceptedRequest> list = GameManager.Instance.acceptedRequests;
         for (int i = 0; i < list.Count; i++)
         {
             AcceptedRequest req = list[i];
+            if (req.hidden) continue;
             GameObject note = Instantiate(noteTemplate, noteArea);
             note.name = "Note " + (i + 1);
             note.SetActive(true);
 
-            // 포스트잇 앞면: 의뢰인 이름 + 받은 날
+            // 포스트잇 앞면: 의뢰인 이름 + 남은 기간 (오늘까지 / N일 남음 / 내일부터 / 이행함)
             TMP_Text label = note.GetComponentInChildren<TMP_Text>(true);
-            if (label != null) label.text = req.outsiderName + "\n<size=75%>Day " + req.day + "</size>";
+            if (label != null) label.text = req.outsiderName + "\n<size=75%>" + req.RemainingLabel(Today) + "</size>";
 
             // 살짝 기울이기 (같은 의뢰는 늘 같은 각도)
             Transform face = note.transform.childCount > 0 ? note.transform.GetChild(0) : note.transform;
@@ -63,15 +81,25 @@ public class RequestNotes : MonoBehaviour
         }
     }
 
+    static int Today { get { return GameManager.Instance != null ? GameManager.Instance.currentDay : 1; } }
+
     static string Describe(AcceptedRequest req)
     {
+        string deadline = "\n<size=80%><color=#C9B88A>" + req.DeadlineText(Today) + "</color></size>";
+        if (req.IsPhone)
+        {
+            // 근무 중 전화로 수락한 청탁 (심판부장·신·악마)
+            return "<b>" + req.outsiderName + "</b>  <size=80%><color=#C9B88A>Day " + req.day + " 전화 청탁 수락"
+                   + "</color></size>\n" + req.summary + deadline;
+        }
+
         string type = "";
         foreach (OutsiderData o in OutsiderDatabase.All)
             if (o.extId == req.extId) { type = o.requestType; break; }
 
         string text = "<b>" + req.outsiderName + "</b>  <size=80%><color=#C9B88A>Day " + req.day + " 수락</color></size>\n" + req.summary;
         if (!string.IsNullOrEmpty(type)) text += "\n<size=80%><color=#C9B88A>" + type + "</color></size>";
-        return text;
+        return text + deadline;
     }
 
     public void ShowTooltip(RectTransform note, string text)

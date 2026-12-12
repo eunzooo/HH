@@ -1,3 +1,2 @@
-﻿ext_id,name,request_type,target_condition,request_summary,request_lines,accept_line,reject_line,reward_karma,penalty_karma,reject_karma,appear_day_min,appear_day_max,appear_weight,sprite
-ext_001,저승사자,특정 대상 지옥,,다음에 오는 파란머리를 지옥으로 보내기,"(임시) 어이, 신입. 잠깐 시간 되나?|다음에 오는 파란머리를 지옥으로 보내줘. 개인적인 원한이 있거든.","(임시) 좋아, 말이 통하는군. 잊지 마라.","(임시) 흥, 융통성 없는 녀석이군.",0,0,0,3,3,1,
-ext_002,신,천국 편향 유도,,애매하면 천국으로 보내기,"(임시) 오늘 하루도 수고 많았네.|요즘 천국 인원이 많이 비는데, 애매하면 천국으로 보내도록 해.","(임시) 역시 믿을 만한 직원이야.","(임시) ...그래, 자네 판단에 맡기지.",신:5,0,0,2,2,1,
+﻿ext_id,name,request_type,target_condition,request_summary,request_lines,accept_line,reject_line,reward_karma,penalty_karma,reject_karma,appear_day_min,appear_day_max,appear_weight,sprite,duration_days,target_appearance,fail_line
+ext_001,저승사자,특정 대상 데려가기,,파란머리가 오면 저승사자 부르기,"(임시) 어이, 신입. 잠깐 시간 되나?|내일이나 모레 중에 파란머리가 올 거다. 그놈이 오면 전화로 나를 불러. 내가 직접 데려가지. 개인적인 원한이 있거든.","(임시) 좋아, 말이 통하는군. 잊지 마라.","(임시) 흥, 융통성 없는 녀석이군.",0,0,0,3,3,1,,2,파란머리,"(임시) 이행하지 않았군. 신입 주제에 내 부탁을 흘려듣다니. 기억해 두지."

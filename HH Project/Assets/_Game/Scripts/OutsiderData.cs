@@ -30,6 +30,10 @@ public class OutsiderData
     public int appearDayMin;
     public int appearDayMax;
     public float appearWeight;
+    public int durationDays = 1;   // 이행 기간 (일). 휴게실 청탁은 다음 Day부터 센다
+    public string targetAppearance;  // 청탁 대상 망자의 겉모습 (예: 파란머리). 있으면 결과로 판정하는 청탁 (이행·불이행 때 업보)
+    public string failLine;          // 기한까지 이행하지 않았을 때 마감일 저녁 휴게실 대사
+    public bool HasTarget { get { return !string.IsNullOrEmpty(targetAppearance); } }
     public string sprite;                    // Resources/Images/ 아래 스프라이트 이름 (없으면 임시 표시)
 
     public bool CanAppearOn(int day)
@@ -46,6 +50,44 @@ public class AcceptedRequest
     public string extId;
     public string outsiderName;
     public string summary;
+
+    // 근무 중 전화로 수락한 청탁 (PhoneCallData). 휴게실 외부인 청탁이면 callId가 비어 있다.
+    public string callId;
+    public string kind;      // request (지금은 청탁만)
+    public bool resolved;    // 그날 업무 종료 때 이행 판정을 마쳤는지
+    public bool fulfilled;   // 판정 결과
+
+    public bool IsPhone { get { return !string.IsNullOrEmpty(callId); } }
+
+    // 이행 기간 (2026-12-13 은주 요청: 청탁마다 1일 또는 2일)
+    // 근무 중 전화: 받은 Day부터. 휴게실 청탁: 다음 Day부터. endDay가 마감일(그날 업무 종료 때 판정)
+    public int startDay;
+    public int endDay;
+    public int progJudged;   // 기간 동안 누적 (전화 청탁 이행 판정용)
+    public int progHeaven;
+    public int progHell;
+    public bool hidden;      // 포스트잇·게시판에서 뺌 (저승사자 청탁: 이행했거나 불이행 장면을 본 뒤)
+
+    public int StartDay { get { return startDay > 0 ? startDay : day; } }
+    public int EndDay { get { return endDay > 0 ? endDay : day; } }   // 옛 저장 파일은 받은 날 하루짜리
+    public int Duration { get { return EndDay - StartDay + 1; } }
+
+    // 포스트잇 앞면에 쓸 짧은 남은 기간
+    public string RemainingLabel(int today)
+    {
+        if (resolved) return fulfilled ? "이행함" : "이행 못 함";
+        if (today < StartDay) return today + 1 == StartDay ? "내일부터" : "Day " + StartDay + "부터";
+        if (today > EndDay) return "기한 지남";
+        int left = EndDay - today + 1;   // 오늘 포함
+        return left == 1 ? "오늘까지" : left + "일 남음";
+    }
+
+    // 툴팁용 기한 설명
+    public string DeadlineText(int today)
+    {
+        string range = Duration == 1 ? "Day " + EndDay + " 하루" : "Day " + StartDay + "~" + EndDay + " (" + Duration + "일)";
+        return "기한: " + range + " · " + RemainingLabel(today);
+    }
 }
 
 public static class OutsiderDatabase
@@ -57,6 +99,12 @@ public static class OutsiderDatabase
     public static List<OutsiderData> All
     {
         get { if (list == null) Load(); return list; }
+    }
+
+    public static OutsiderData Get(string extId)
+    {
+        foreach (OutsiderData o in All) if (o.extId == extId) return o;
+        return null;
     }
 
     // 로드맵 2-9: 랜덤 없이 CSV 순서대로 해당 Day에 나올 수 있는 첫 외부인 1명.
@@ -118,13 +166,16 @@ public static class OutsiderDatabase
             int.TryParse(Get(r, "appear_day_min"), out o.appearDayMin);
             if (!int.TryParse(Get(r, "appear_day_max"), out o.appearDayMax)) o.appearDayMax = GameManager.MaxDay;
             if (!float.TryParse(Get(r, "appear_weight"), out o.appearWeight)) o.appearWeight = 1f;
+            if (!int.TryParse(Get(r, "duration_days"), out o.durationDays) || o.durationDays < 1) o.durationDays = 1;
+            o.targetAppearance = Get(r, "target_appearance");
+            o.failLine = Get(r, "fail_line");
 
             list.Add(o);
         }
     }
 
     // "신:5|악마:-5" → KarmaDelta 목록. 빈 칸, "0", 수치 0은 건너뛴다.
-    static List<KarmaDelta> ParseKarma(string value, string extId)
+    public static List<KarmaDelta> ParseKarma(string value, string extId)
     {
         var result = new List<KarmaDelta>();
         if (string.IsNullOrEmpty(value)) return result;

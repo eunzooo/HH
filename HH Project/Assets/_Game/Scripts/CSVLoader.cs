@@ -28,6 +28,9 @@ public class CSVLoader : MonoBehaviour
         int verdictCol = FindColumn(lines[0], "true_verdict");
         int ageCol = FindColumn(lines[0], "age");
         int dialogCol = FindColumn(lines[0], "dialog_tree_id");
+        int personalityCol = FindColumn(lines[0], "personality");
+        int difficultyCol = FindColumn(lines[0], "difficulty");
+        int appearanceCol = FindColumn(lines[0], "appearance");
 
         for (int i = 1; i < lines.Length; i++)
         {
@@ -69,11 +72,29 @@ public class CSVLoader : MonoBehaviour
             if (dialogCol >= 0 && dialogCol < data.Length)
                 npc.dialog_tree_id = data[dialogCol];
 
+            // 성향: "1 발뺌꾼(임시)"처럼 앞의 숫자만 읽는다
+            if (personalityCol >= 0 && personalityCol < data.Length)
+                npc.personality = LeadingNumber(data[personalityCol]);
+
+            if (difficultyCol >= 0 && difficultyCol < data.Length)
+                npc.difficulty = data[difficultyCol];
+
+            if (appearanceCol >= 0 && appearanceCol < data.Length)
+                npc.appearance = data[appearanceCol];
+
             npcDict[npc.id] = npc;
         }
 
         //Debug.Log("NPC 로드 완료: " + npcDict.Count);
     }
+    static int LeadingNumber(string text)
+    {
+        int i = 0;
+        while (i < text.Length && char.IsDigit(text[i])) i++;
+        int n;
+        return i > 0 && int.TryParse(text.Substring(0, i), out n) ? n : 0;
+    }
+
     int FindColumn(string headerLine, string columnName)
     {
         string[] headers = headerLine.Trim('\uFEFF').Split(',');

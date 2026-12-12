@@ -1,12 +1,11 @@
 ﻿using System.Collections.Generic;
 
-// 판정 → 업보 수치 반영 규칙 (2026-12-08 확정)
-//   착한 망자 → 천국 (정답)   : 신 +, 악마 −
-//   착한 망자 → 지옥 (오판정) : 악마 +
-//   나쁜 망자 → 지옥 (정답)   : 평범 +
-//   나쁜 망자 → 천국 (오판정) : 경고 +
-// 오판정은 정답 항목을 깎지 않고 반대 항목(신↔악마, 평범↔경고)을 올린다.
-// 해고 수치 조건, 회색지대 NPC 처리는 기획 미정.
+// 판정 → 업보 수치 반영 규칙 (기획서 §9.1·§9.2, 2026-12-13)
+//   착한 망자 → 천국 (정답)   : 신 +
+//   착한 망자 → 지옥 (오판정) : 신 −, 오판정 횟수 +1
+//   나쁜 망자 → 지옥 (정답)   : 악마 +
+//   나쁜 망자 → 천국 (오판정) : 오판정 횟수 +1
+// 오판정 N번마다 해고 + 는 GameManager가 처리한다. 회색지대 NPC는 기획 미정.
 public struct KarmaChange
 {
     public KarmaType slot;
@@ -32,28 +31,18 @@ public static class JudgmentRules
 
         if (trueVerdict == Verdict.Heaven)
         {
-            if (playerVerdict == Verdict.Heaven)
-            {
-                Change(changes, karma, b, KarmaType.God, b.goodToHeaven_God);
-                Change(changes, karma, b, KarmaType.Devil, -b.goodToHeaven_DevilDecrease);
-            }
-            else
-            {
-                Change(changes, karma, b, KarmaType.Devil, b.goodToHell_Devil);
-            }
+            if (playerVerdict == Verdict.Heaven) Change(changes, karma, b, KarmaType.God, b.goodToHeaven_God);
+            else Change(changes, karma, b, KarmaType.God, -b.goodToHell_GodDecrease);
         }
-        else
+        else if (playerVerdict == Verdict.Hell)
         {
-            if (playerVerdict == Verdict.Hell)
-                Change(changes, karma, b, KarmaType.Normal, b.badToHell_Normal);
-            else
-                Change(changes, karma, b, KarmaType.Warning, b.badToHeaven_Warning);
+            Change(changes, karma, b, KarmaType.Devil, b.badToHell_Devil);
         }
 
         return changes;
     }
 
-    static void Change(List<KarmaChange> list, KarmaSlots karma, KarmaBalance b, KarmaType slot, float amount)
+    public static void Change(List<KarmaChange> list, KarmaSlots karma, KarmaBalance b, KarmaType slot, float amount)
     {
         float applied = karma.Add(slot, amount, b.minValue, b.maxValue);
         list.Add(new KarmaChange { slot = slot, amount = applied });
@@ -61,6 +50,7 @@ public static class JudgmentRules
 
     public static string Describe(List<KarmaChange> changes)
     {
+        if (changes.Count == 0) return "업보 변화 없음";
         List<string> parts = new List<string>();
         foreach (KarmaChange c in changes) parts.Add(c.ToString());
         return string.Join(", ", parts);

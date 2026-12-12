@@ -10,6 +10,13 @@ public class SaveData
     public float[] karma;                 // 업보 수치 슬롯
     public List<AcceptedRequest> acceptedRequests = new List<AcceptedRequest>();
     public int lastOutsiderHandledDay;
+    public List<string> handledCallIds = new List<string>(); // 이미 받은 근무 중 전화 id
+    public int misjudgeCount;             // 오판정 누적 (N번마다 해고 +)
+    public int bossWarningCount;          // 상사 경고 누적
+    public List<bool> mirrorUsedByDay = new List<bool>(); // Day별 업경 사용 여부
+    public List<BossWarningRecord> warningLog = new List<BossWarningRecord>(); // 상사 경고 기록 (다음 근무일 전화로 알림)
+    public List<int> usedSoulIds = new List<int>(); // 이번 회차에 이미 판정한 망자 id
+    public List<VerdictRecord> verdictLog = new List<VerdictRecord>(); // Day별 판정 기록 (판정 정정 요청 전화용)
 }
 
 public static class SaveSystem

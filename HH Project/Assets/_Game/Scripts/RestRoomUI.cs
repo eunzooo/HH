@@ -61,6 +61,20 @@ public class RestRoomUI : MonoBehaviour
 
         choiceRoot.SetActive(false);
 
+        // 마감일 저녁: 이행하지 못한 대상 청탁(저승사자 파란머리 등)이 있으면 그 외부인이 먼저 나와 한마디 한다
+        failQueue = GM != null ? GM.DueFailedTargetRequests() : new List<AcceptedRequest>();
+        if (failQueue.Count > 0)
+        {
+            startButton.interactable = false;
+            ShowFailScene();
+            RefreshBoard();
+            return;
+        }
+        BeginOutsider();
+    }
+
+    void BeginOutsider()
+    {
         bool alreadyHandled = GM != null && GM.lastOutsiderHandledDay == Day;
         outsider = alreadyHandled ? null : OutsiderDatabase.GetForDay(Day);
 
@@ -78,6 +92,39 @@ public class RestRoomUI : MonoBehaviour
         }
 
         RefreshBoard();
+    }
+
+    // ── 청탁 불이행 장면 (2026-12-13 은주 결정) ──
+    List<AcceptedRequest> failQueue = new List<AcceptedRequest>();
+    bool failMode;
+
+    void ShowFailScene()
+    {
+        failMode = true;
+        AcceptedRequest req = failQueue[0];
+        OutsiderData o = OutsiderDatabase.Get(req.extId);
+        if (GM != null) GM.FailTargetRequest(req);           // 업보(penalty) 반영, 포스트잇·연락처에서 뺌
+        outsiderRoot.SetActive(true);
+        dialogueRoot.SetActive(true);
+        choiceRoot.SetActive(false);
+        string who = o != null ? o.name : req.outsiderName;
+        outsiderNameText.text = who + "\n(임시 이미지)";
+        speakerText.text = who;
+        Sprite s = o == null || string.IsNullOrEmpty(o.sprite) ? null : Resources.Load<Sprite>("Images/" + o.sprite);
+        if (s != null) { outsiderImage.sprite = s; outsiderImage.color = Color.white; outsiderNameText.text = ""; }
+        lineText.text = o != null && !string.IsNullOrEmpty(o.failLine) ? o.failLine : "(임시) 이행하지 않았군.";
+        continueMark.SetActive(true);
+        continueButton.interactable = true;
+    }
+
+    void EndFailScene()
+    {
+        failQueue.RemoveAt(0);
+        if (failQueue.Count > 0) { ShowFailScene(); return; }
+        failMode = false;
+        continueMark.SetActive(false);
+        RefreshBoard();
+        BeginOutsider();
     }
 
     void ShowOutsider()
@@ -110,6 +157,7 @@ public class RestRoomUI : MonoBehaviour
 
     void OnContinue()
     {
+        if (failMode) { EndFailScene(); return; }
         if (outsider == null || choiceMade) return;
         if (lineIndex < outsider.requestLines.Count - 1)
         {
@@ -141,11 +189,12 @@ public class RestRoomUI : MonoBehaviour
         boardEntries.Clear();
 
         List<AcceptedRequest> list = GM != null ? GM.acceptedRequests : new List<AcceptedRequest>();
-        if (boardEmptyText != null) boardEmptyText.SetActive(list.Count == 0);
+        if (boardEmptyText != null) boardEmptyText.SetActive(!list.Exists(r => !r.hidden));
         if (boardEntryTemplate == null) return;
 
         foreach (AcceptedRequest r in list)
         {
+            if (r.hidden) continue;
             GameObject entry = Instantiate(boardEntryTemplate, boardContent);
             entry.SetActive(true);
             entry.GetComponentInChildren<TMP_Text>().text =

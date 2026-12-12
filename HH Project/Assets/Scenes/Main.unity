@@ -567,8 +567,8 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: -456, y: 265}
-  m_SizeDelta: {x: 440, y: 90}
+  m_AnchoredPosition: {x: -530, y: 250}
+  m_SizeDelta: {x: 560, y: 100}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &162707415
 MonoBehaviour:
@@ -1364,12 +1364,37 @@ MonoBehaviour:
     maxValue: 100
     minValue: 0
     goodToHeaven_God: 5
-    goodToHeaven_DevilDecrease: 5
-    goodToHell_Devil: 5
-    badToHell_Normal: 5
-    badToHeaven_Warning: 5
+    goodToHell_GodDecrease: 5
+    badToHell_Devil: 5
+  dialogueBalance:
+    maxQuestionsPerSoul: 4
+    minQuestionsPerSoul: 2
+    dailyQuestionLimit: 8
+    maxSoulsPerDay: 4
+    alertMin: 0
+    alertMax: 100
+    minJudgedPerDay: 3
+    lazyFiredAmount: 5
+    misjudgePerFired: 3
+    misjudgeFiredAmount: 5
+    mirrorWarningRatio: 0.5
+    mirrorStreakDays: 3
+    warningFiredAmount: 5
+  dayQuestionCount: 0
+  dayJudgedCount: 0
+  dayMirrorUses: 0
+  dayLazy: 0
+  dayHeavenCount: 0
+  dayHellCount: 0
+  misjudgeCount: 0
+  bossWarningCount: 0
+  mirrorUsedByDay: 
+  pendingMirrorWarning: 0
+  usedSoulIds: 
+  verdictLog: []
   acceptedRequests: []
   lastOutsiderHandledDay: 0
+  handledCallIds: []
   classificationScene: Main
   restRoomScene: RestRoom
   endingScene: Ending
@@ -1749,10 +1774,10 @@ RectTransform:
   m_Children: []
   m_Father: {fileID: 1976803950}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
-  m_AnchorMin: {x: 0, y: 0}
-  m_AnchorMax: {x: 0, y: 0}
-  m_AnchoredPosition: {x: 0, y: 0}
-  m_SizeDelta: {x: 0, y: 0}
+  m_AnchorMin: {x: 0, y: 1}
+  m_AnchorMax: {x: 0, y: 1}
+  m_AnchoredPosition: {x: 315, y: 0}
+  m_SizeDelta: {x: 630, y: 0}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &471846652
 MonoBehaviour:
@@ -3685,8 +3710,8 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: -456, y: 383}
-  m_SizeDelta: {x: 440, y: 90}
+  m_AnchoredPosition: {x: -530, y: 415}
+  m_SizeDelta: {x: 560, y: 190}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &1067013029
 MonoBehaviour:
@@ -7290,6 +7315,8 @@ MonoBehaviour:
   playerBubbleText: {fileID: 1469900228}
   choiceArea: {fileID: 1613798686}
   choiceButtonTemplate: {fileID: 1188332655}
+  mirrorButton: {fileID: 0}
+  mirrorSpeakerName: "\uC5C5\uACBD"
   logText: {fileID: 471846652}
   logScroll: {fileID: 1332520176}
   historyContent: {fileID: 1464199860}
@@ -7301,6 +7328,13 @@ MonoBehaviour:
   heavenButton: {fileID: 1100542426}
   hellButton: {fileID: 1979013703}
   typingInterval: 0.04
+  npcFontSize: 24
+  npcBubbleSize: {x: 560, y: 190}
+  npcBubblePosition: {x: -530, y: 415}
+  playerBubbleSize: {x: 560, y: 100}
+  playerBubblePosition: {x: -530, y: 250}
+  alert: 0
+  questionsAsked: 0
 --- !u!114 &1747021342
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -7357,6 +7391,7 @@ MonoBehaviour:
   noteArea: {fileID: 1698517469}
   noteTemplate: {fileID: 966232440}
   maxTilt: 5
+  columns: 1
   tooltip: {fileID: 1172463131}
   tooltipText: {fileID: 280856217}
   tooltipOffset: {x: 16, y: 0}
@@ -8489,10 +8524,32 @@ MonoBehaviour:
   portraitImage: {fileID: 173698713}
   documentPortrait: {fileID: 6673709}
   dialogue: {fileID: 1747021341}
+  dayLimitMessage: "\uC624\uB298 \uC5C5\uBB34\uB294 \uC5EC\uAE30\uAE4C\uC9C0\uC785\uB2C8\uB2E4.
+    \uC5C5\uBB34 \uC885\uB8CC \uBC84\uD2BC\uC744 \uB20C\uB7EC \uD1F4\uADFC\uD558\uC138\uC694."
+  noMoreSoulsMessage: "\uC624\uB298 \uD310\uC815\uD560 \uB9DD\uC790\uAC00 \uB354
+    \uC5C6\uC2B5\uB2C8\uB2E4. \uC5C5\uBB34 \uC885\uB8CC \uBC84\uD2BC\uC744 \uB20C\uB7EC
+    \uD1F4\uADFC\uD558\uC138\uC694."
+  dayDifficulties:
+  - fromDay: 1
+    toDay: 3
+    difficulty: "\uC26C\uC6C0"
+  - fromDay: 4
+    toDay: 7
+    difficulty: "\uBCF4\uD1B5"
+  - fromDay: 8
+    toDay: 10
+    difficulty: "\uC5B4\uB824\uC6C0"
+  fallbackWhenShort: 1
   portraitTransform: {fileID: 173698715}
   moveDistance: 500
   moveDuration: 0.5
+  phoneCall: {fileID: 0}
   tutorial: {fileID: 1747021343}
+  rioterStartDay: 2
+  guaranteedRioterDay: 2
+  rioterChance: 0.3
+  maxRiotersPerDay: 2
+  rioterTint: {r: 1, g: 0.7, b: 0.7, a: 1}
 --- !u!1660057539 &9223372036854775807
 SceneRoots:
   m_ObjectHideFlags: 0

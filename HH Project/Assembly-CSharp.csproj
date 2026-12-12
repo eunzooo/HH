@@ -68,22 +68,30 @@
     <Compile Include="Assets\_Game\Scripts\Core\JudgmentRules.cs" />
     <Compile Include="Assets\_Dev\Phase1Simulation.cs" />
     <Compile Include="Assets\_Game\Scripts\Core\EndingResolver.cs" />
+    <Compile Include="Assets\_Game\Scripts\CorrectionCallData.cs" />
     <Compile Include="Assets\_Game\Scripts\DialogueData.cs" />
     <Compile Include="Assets\_Game\Scripts\SceneLoader.cs" />
+    <Compile Include="Assets\_Game\Scripts\PhoneDialer.cs" />
     <Compile Include="Assets\_Game\Scripts\Manager\SettingsPopup.cs" />
+    <Compile Include="Assets\_Game\Scripts\Core\DialogueBalance.cs" />
+    <Compile Include="Assets\_Game\Scripts\PhoneCall.cs" />
     <Compile Include="Assets\_Game\Scripts\Core\Verdict.cs" />
     <Compile Include="Assets\_Game\Scripts\EndingUI.cs" />
+    <Compile Include="Assets\_Game\Scripts\BossWarningData.cs" />
     <Compile Include="Assets\_Game\Scripts\Manager\SaveSystem.cs" />
     <Compile Include="Assets\_Game\Scripts\Manager\BGMPlayer.cs" />
     <Compile Include="Assets\_Game\Scripts\RequestNotes.cs" />
     <Compile Include="Assets\_Game\Scripts\RestRoomUI.cs" />
+    <Compile Include="Assets\_Game\Scripts\DialogueScript.cs" />
     <Compile Include="Assets\_Dev\Phase1Tester.cs" />
     <Compile Include="Assets\_Game\Scripts\GameFlowButtons.cs" />
     <Compile Include="Assets\_Game\Scripts\DialogueUI.cs" />
     <Compile Include="Assets\_Game\Scripts\Manager\GameSettings.cs" />
+    <Compile Include="Assets\_Game\Scripts\PhoneCallData.cs" />
     <Compile Include="Assets\_Game\Scripts\OutsiderData.cs" />
     <Compile Include="Assets\_Game\Scripts\Core\KarmaSlots.cs" />
     <Compile Include="Assets\_Game\Scripts\Core\KarmaType.cs" />
+    <Compile Include="Assets\_Game\Scripts\RioterData.cs" />
     <Compile Include="Assets\_Game\Scripts\NPCUI.cs" />
     <Compile Include="Assets\_Game\Scripts\Core\KarmaBalance.cs" />
     <Compile Include="Assets\_Game\Scripts\CSVLoader.cs" />
@@ -992,12 +1000,12 @@
       <HintPath>Library\ScriptAssemblies\Unity.VisualScripting.Shared.Editor.dll</HintPath>
       <Private>False</Private>
     </Reference>
-    <Reference Include="Unity.VisualStudio.Editor">
-      <HintPath>Library\ScriptAssemblies\Unity.VisualStudio.Editor.dll</HintPath>
-      <Private>False</Private>
-    </Reference>
     <Reference Include="Unity.Recorder.Base">
       <HintPath>Library\ScriptAssemblies\Unity.Recorder.Base.dll</HintPath>
+      <Private>False</Private>
+    </Reference>
+    <Reference Include="Unity.VisualStudio.Editor">
+      <HintPath>Library\ScriptAssemblies\Unity.VisualStudio.Editor.dll</HintPath>
       <Private>False</Private>
     </Reference>
     <Reference Include="UnityEditor.UI">
@@ -1116,12 +1124,12 @@
       <HintPath>Library\ScriptAssemblies\Unity.TextMeshPro.Editor.dll</HintPath>
       <Private>False</Private>
     </Reference>
-    <Reference Include="Unity.2D.Aseprite.Editor">
-      <HintPath>Library\ScriptAssemblies\Unity.2D.Aseprite.Editor.dll</HintPath>
-      <Private>False</Private>
-    </Reference>
     <Reference Include="Unity.Recorder">
       <HintPath>Library\ScriptAssemblies\Unity.Recorder.dll</HintPath>
+      <Private>False</Private>
+    </Reference>
+    <Reference Include="Unity.2D.Aseprite.Editor">
+      <HintPath>Library\ScriptAssemblies\Unity.2D.Aseprite.Editor.dll</HintPath>
       <Private>False</Private>
     </Reference>
     <Reference Include="MCPForUnity.Editor">

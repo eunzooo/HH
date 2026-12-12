@@ -224,13 +224,13 @@ public class PhoneTutorial : MonoBehaviour
     }
 
     // Canvas를 붙이거나 뗀 직후 TMP 글자 일부가 깨져 보이는 문제 방지
-    static void RefreshTexts(Transform t)
+    public static void RefreshTexts(Transform t)
     {
         foreach (TMP_Text text in t.GetComponentsInChildren<TMP_Text>(true))
             text.SetAllDirty();
     }
 
-    static void SetSorting(GameObject go, int order, bool raycast)
+    public static void SetSorting(GameObject go, int order, bool raycast)
     {
         Canvas c = go.GetComponent<Canvas>();
         if (c == null) c = go.AddComponent<Canvas>();
